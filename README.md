@@ -1,11 +1,13 @@
 # Kowloon Walled City
 
-Walk from the rain-soaked South Gate market to the rooftops in this first-person exploration game set in Hong Kong’s Kowloon Walled City.
+**[Play in your browser · 브라우저에서 바로 플레이](https://t9t9.github.io/Kowloon-City/)**
 
-**[Download for Windows x64](https://github.com/t9t9/Kowloon-City/releases/latest/download/Kowloon-City-Win64.zip)** · [Watch 20 seconds of gameplay](https://github.com/t9t9/Kowloon-City/releases/latest/download/Kowloon-Gameplay.mp4) · [Releases](https://github.com/t9t9/Kowloon-City/releases)
+Walk from the rain-soaked South Gate market to the rooftops of Kowloon Walled City in Hong Kong. Choose **탐험 시작** to walk or **건축 시연** to watch the guided tour. A hardware-accelerated WebGL 2 browser is required. The game loads its assets as you explore.
+
+[Watch 20 seconds of browser gameplay](media/web/Kowloon-Web.mp4) · [Download for Windows x64](https://github.com/t9t9/Kowloon-City/releases/download/v1.0.0/Kowloon-City-Win64.zip) · [Build from source](Kowloon-City/web/README.md)
 
 <p align="center">
-  <img src="media/walk.gif" width="800" height="450" alt="A walk through the neon-lit alleys of Kowloon Walled City in the rain">
+  <img src="media/web/walk.gif" width="800" height="450" alt="A night bus, shopfronts reflecting on wet paving and a close view of laundry on the balconies">
 </p>
 
 ## Before the rain lets up
@@ -14,42 +16,55 @@ The pharmacy lights come on. Neon spills across the wet pavement. Follow the sta
 
 The buildings draw on photographs of Kowloon Walled City. The layout and walking routes have been adapted for exploration.
 
-## Twelve views
+## Twelve views from the web game
 
-| South Gate market | Apartments at dusk |
+| South Gate market | Minibus at the entrance |
 | --- | --- |
-| ![Shops along the South Gate market](media/01.jpg) | ![Apartment façade at dusk](media/02.jpg) |
-| **Food stall** | **Courtyard** |
-| ![A food stall in the alley](media/03.jpg) | ![Looking up from the courtyard](media/04.jpg) |
-| **Flyover** | **Laundry lines** |
-| ![A plane passing overhead](media/05.jpg) | ![Laundry hanging from a balcony](media/06.jpg) |
-| **Covered bridge** | **Interior** |
-| ![The covered passage between buildings](media/07.jpg) | ![A table beside a tiled wall](media/08.jpg) |
-| **Rooftop** | **Apartments** |
-| ![Water tanks and rooftop structures](media/09.jpg) | ![The apartment blocks in daylight](media/10.jpg) |
-| **South Park** | **Aerial view** |
-| ![The Walled City seen from the park](media/11.jpg) | ![The Walled City and the surrounding district from above](media/12.jpg) |
+| ![Market at street level](media/web/01.jpg) | ![Minibus and illuminated apartments](media/web/02.jpg) |
+| **Neon alley** | **Laundry lines** |
+| ![Reflections in the wet alley](media/web/03.jpg) | ![Clothing on the balconies](media/web/04.jpg) |
+| **Inner courtyard** | **Covered bridge** |
+| ![Looking up from the courtyard](media/web/05.jpg) | ![An elevated passage](media/web/06.jpg) |
+| **West apartment** | **Southeast corner** |
+| ![Table in a tiled room](media/web/07.jpg) | ![Dense tenement façades](media/web/08.jpg) |
+| **East light well** | **Rooftop** |
+| ![Enclosed balconies at night](media/web/09.jpg) | ![Water tank and antennas](media/web/10.jpg) |
+| **City and park** | **Evening from the west** |
+| ![District from above](media/web/11.jpg) | ![Lights across the open lot](media/web/12.jpg) |
 
-## Getting started
+## Controls
 
-Extract the entire Windows archive. Keep the EXE, PCK and DLL files together. Launch **Kowloon-City.exe** on a Vulkan-capable PC or **Kowloon-RTX.exe** on compatible NVIDIA RTX hardware. Allow time for shaders to compile on first launch.
+The game menus are in Korean. On a touchscreen, use the stick on the left, drag on the right to look around and tap the menu for locations and settings.
 
-The game menus are in Korean. Press **Enter** on the first title option to start exploring, or press **F10** for a guided tour.
-
-| Input | Action |
+| Web input | Action |
 | --- | --- |
-| WASD / Mouse | Move / Look around |
+| Enter / F10 | Start walking / Toggle the 13-shot tour |
+| WASD / Mouse | Move / Look around, or drag to look when the pointer is free |
 | Shift / Ctrl / Space | Run / Walk slowly / Jump |
-| Esc or Tab | Open the map and choose a location |
-| F / M | Toggle the flashlight / Toggle music |
-| V / B / C | Switch to aerial view / Browse district views / Browse architectural views |
-| Mouse wheel / Left drag / Right drag | Zoom / Pan / Orbit outside first-person mode |
-| F10 | Start or stop the 13-shot tour |
+| Esc | Open the location menu and graphics settings |
+| F / M | Toggle flashlight / Music |
+| R / T | Toggle rain / Daylight |
+| V / B / C | Aerial view / District views / Architectural views |
+| Wheel / Left drag / Right drag | Zoom / Pan / Orbit in inspection views |
+| F4 / Home | Performance display / Return to title |
 
 ## Development notes
 
-The project uses Godot 4.8, C++ for the city and terrain, and Rust for movement. Parallax gives rooms depth as you walk past rain-streaked windows. Physically based materials distinguish painted metal from worn plaster. Laundry moves in the breeze, and the sound of rain softens under awnings.
+The Godot 4.8 project uses C++ to build the city and Rust to drive walking. The web version streams the same architecture into Three.js and runs the movement code in WebAssembly. Look through shop windows as you walk past, watch laundry stir, or stop to see the signs ripple in the rain. Roughness and normal maps distinguish oxidized metal, plaster, wood and wet stone. The web renderer uses WebGL 2 and computes indirect lighting with WebGPU where available. Start with AUTO or choose ULTRA from the Esc menu.
 
-The park loop now matches the adjacent footpath. The ground beneath the loop was reshaped to keep grass from breaking through the pavement. The optional RTX build supports path tracing, ray-traced ambient occlusion and DLSS on compatible hardware.
+For Windows, extract the entire archive and keep the EXE, PCK and DLL files together. Launch **Kowloon-City.exe** on a Vulkan-capable PC or **Kowloon-RTX.exe** on compatible NVIDIA RTX hardware. Path tracing, ray-traced ambient occlusion and DLSS are available in the native RTX version. [Windows gallery](media/) · [Releases](https://github.com/t9t9/Kowloon-City/releases)
 
-This repository contains the project overview and gallery. The Windows release includes the game and third-party notices.
+<details>
+<summary>한국어 · 이야기와 개발 기록</summary>
+
+### 비가 그치기 전에
+
+남문 약방에 불이 켜지면 젖은 골목 위로 간판의 빨간 빛이 번집니다. 노점 사이를 지나 중정에 들어서면 머리 위로 비행기 소리가 들립니다. 좁은 하늘을 가로지르는 비행기를 따라 시선을 올려 보세요. 오른쪽 계단을 올라 공중 복도를 건너면 작은 집이 나오고, 더 올라가면 빨래가 흔들리는 옥상에 닿습니다.
+
+구룡성채 사진을 바탕으로 건물을 만들고 산책할 수 있도록 공간과 동선을 재구성했습니다. Godot와 C++로 만든 건물과 지형을 구역별로 나누어 웹에서 불러오고, Rust로 작성한 이동 코드를 WebAssembly로 실행합니다. 창문 안쪽에는 시선에 따라 달라지는 실내 풍경을 넣고, 젖은 바닥에는 네온과 빗방울이 비치도록 했습니다.
+
+**탐험 시작**을 누르면 직접 걸을 수 있습니다. **F10**으로 13개 장면의 건축 시연을 보고 **Esc**로 장소와 그래픽 품질을 고를 수 있습니다. 기본 설정은 기기 성능에 맞춰 화질을 조절하는 AUTO입니다.
+
+</details>
+
+[Material credits](Kowloon-City/Materials.txt) · [Model credits](Kowloon-City/props.md) · [Three.js license](docs/Three-LICENSE.txt)

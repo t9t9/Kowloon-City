@@ -1,0 +1,7 @@
+from pathlib import Path
+tools = Path("../Engine/Godot/.tools")
+env = SConscript(str(tools / "godot-cpp-10.0.1-stable" / "SConstruct"), {"api_version": "4.8"})
+env.Append(CPPPATH=["../Engine"], CCFLAGS=["/utf-8", "/wd4244", "/wd4305", "/wd4838", "/wd4267", "/bigobj"])
+env.Append(LIBS=[File("build/foot.lib"), "advapi32", "ws2_32", "userenv", "bcrypt", "ntdll"])
+obj = env.SharedObject("build/kowloon", "src/bridge.cpp")
+Default(env.SharedLibrary("Godot/bin/kowloon", obj))

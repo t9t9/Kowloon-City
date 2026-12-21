@@ -1,0 +1,49 @@
+Kowloon City  /  Environment credits
+
+Poly Haven   CC0 1.0   https://polyhaven.com/license
+  Worn Asphalt     https://polyhaven.com/a/worn_asphalt
+  Concrete         https://polyhaven.com/a/concrete
+  Rusty Metal      https://polyhaven.com/a/rusty_metal
+  Aerial Grass Rock https://polyhaven.com/a/aerial_grass_rock
+  Rock Face 03     https://polyhaven.com/a/rock_face_03
+  Dry Ground 01    https://polyhaven.com/a/dry_ground_01
+
+Mint   CC0 1.0
+  See props.md for individual 3D model pages and original downloads.
+
+OpenAI image generation
+  Distant window fallback, stall backgrounds, weathered plaster and paper atlases.
+  Distant tenement elevations (tonglau.png).
+  The architecture, stairways, furnishings, signs, lighting, weather effects
+  and synthesized audio were authored for this scene.
+
+Window interiors
+  Eight apartments and eight shops with furnishings modeled and baked in Blender Cycles.
+  room_probes.png and shop_probes.png each contain 48 cube faces and 16 foreground
+  layers. Each tile was rendered at 1024 x 1024, including its filtering margin.
+  Shop lettering was baked using Microsoft JhengHei Bold from the build PC.
+
+Soundtrack and ambience
+  Night Rain in Kowloon (original music), synthesized rain and footsteps.
+  The clear sky is rendered procedurally.
+
+Runtime and tools
+  Godot 4.8 stable, godot-cpp, Jolt Physics and dependencies   THIRD_PARTY.txt
+  https://github.com/godotengine/godot/releases/tag/4.8-stable
+  https://github.com/godotengine/godot-cpp/releases/tag/10.0.1-stable
+
+When bundled with the optional RTX runtime
+  NVIDIA-RTX Godot   NVIDIA-Godot-LICENSE.txt and NVIDIA-Godot-COPYRIGHT.txt
+  https://github.com/NVIDIA-RTX/godot/tree/49a825dc52c0f1892ff5ce5cdbbe7572c638d41a
+  Streamline SDK and DLSS   Streamline-license.txt, Streamline-3rd-party-licenses.md,
+  nis.license.txt, reflex.license.txt, nvngx_dlss.license.txt
+  https://github.com/NVIDIA-RTX/Streamline/releases/tag/v2.10.0
+
+Building PBR textures - Poly Haven (CC0)
+https://polyhaven.com/license
+https://polyhaven.com/a/worn_cracked_plaster
+https://polyhaven.com/a/rusty_metal_02
+https://polyhaven.com/a/rectangular_facade_tiles
+https://polyhaven.com/a/wood_peeling_paint_weathered
+https://polyhaven.com/a/worn_mossy_plasterwall
+https://polyhaven.com/a/rusty_corrugated_iron

@@ -1,0 +1,7 @@
+build/
+.sconsign.dblite
+Godot/.godot/
+Godot/bin/
+Windows/
+*.zip
+__pycache__/

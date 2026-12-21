@@ -1,0 +1,36 @@
+const {chromium}=require('playwright-core')
+const assert=require('node:assert/strict')
+;(async()=>{
+ const browser=await chromium.launch({channel:'chrome',headless:true,args:['--enable-gpu','--ignore-gpu-blocklist']})
+ try{
+ const page=await browser.newPage({viewport:{width:1280,height:720}})
+ const errors=[];let logs=0
+ page.on('pageerror',e=>{if(logs++<6)console.log('error',e);errors.push(e.message)})
+ page.on('response',r=>{if(r.status()>=400)console.log('HTTP',r.status(),r.url())})
+ page.on('console',m=>{if(['error','warning'].includes(m.type())&&logs++<12)console.log(m.type(),m.text().slice(0,1200));if(m.type()==='error')errors.push(m.text())})
+ const wait=ms=>page.waitForTimeout(ms),key=k=>page.keyboard.press(k)
+ const snap=async(name,ms=1350)=>{
+   await wait(ms)
+   console.log(name,await page.evaluate(()=>[document.querySelector('#fps').textContent,{...document.querySelector('canvas').dataset}]))
+   await page.screenshot({path:'build/web-'+name+'.jpg',quality:91})
+ }
+ await page.goto(process.argv[2]||'http://127.0.0.1:8756/',{waitUntil:'domcontentloaded'})
+ await page.waitForSelector('#load',{state:'hidden',timeout:60000})
+ await snap('title',2700)
+ await page.locator('#play').click()
+ await snap('walk')
+ const pos=()=>page.locator('#game').getAttribute('data-position'),p=await pos()
+ await page.keyboard.down('w');await wait(1100);await page.keyboard.up('w')
+ await snap('steps',600)
+ assert.notEqual(await pos(),p)
+ await key('Escape');await snap('menu',410)
+ await page.selectOption('#quality','ULTRA',{timeout:3000})
+ await page.click('#resume')
+ await key('c');await snap('facade')
+ await key('v');await snap('aerial')
+ await page.mouse.wheel(0,-800);await snap('zoom')
+ await key('b');await snap('park')
+ await key('F10');await snap('tour')
+ assert.equal(errors.length,0)
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

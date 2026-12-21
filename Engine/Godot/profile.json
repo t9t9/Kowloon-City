@@ -1,0 +1,7 @@
+{
+    "enabled_classes": [
+        "ArrayMesh", "MultiMesh", "Material", "CharacterBody3D", "KinematicCollision3D",
+        "OS", "Engine", "SceneTree", "StaticBody3D", "CollisionShape3D", "BoxShape3D",
+        "World3D", "PhysicsDirectSpaceState3D", "PhysicsRayQueryParameters3D"
+    ]
+}
