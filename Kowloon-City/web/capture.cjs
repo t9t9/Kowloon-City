@@ -1,6 +1,6 @@
 // Capture the live Chrome canvas and Web Audio output. Run from Kowloon-City.
 const {chromium}=require('playwright-core'),fs=require('node:fs')
-const out='build/webMedia'
+const out=process.env.KOWLOON_CAPTURE_DIR||'build/webMedia'
 fs.mkdirSync(out,{recursive:true})
 ;(async()=>{
  const browser=await chromium.launch({channel:'chrome',headless:true,args:['--enable-gpu','--ignore-gpu-blocklist']})
@@ -21,7 +21,7 @@ fs.mkdirSync(out,{recursive:true})
   await p.goto(process.argv[2]||'http://127.0.0.1:8756/')
   const wait=ms=>p.waitForTimeout(ms),press=k=>p.keyboard.press(k)
   await p.waitForSelector('#load',{state:'hidden',timeout:60000})
-  await p.click('#settings');await p.selectOption('#quality','ULTRA');await p.click('#resume')
+  if(await p.locator('#quality').inputValue()!=='ULTRA')throw Error('Expected ULTRA on first load')
   await wait(2800)
   await p.screenshot({path:out+'/title.jpg',quality:95})
   await p.click('#play')

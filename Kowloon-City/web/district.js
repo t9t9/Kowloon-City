@@ -24,11 +24,50 @@ async function layers(names,size,repeat){
   ctx.clearRect(0,0,size,size);ctx.drawImage(img,0,0,size,size)
   data.set(ctx.getImageData(0,0,size,size).data,i*size*size*4)
  }))
- const tex=new T.DataArrayTexture(data,size,size,names.length)
+ return arrayTexture(data,size,names.length,repeat)
+}
+function arrayTexture(data,size,depth,repeat){
+ const tex=new T.DataArrayTexture(data,size,size,depth)
  if(repeat)tex.wrapS=tex.wrapT=T.RepeatWrapping
  tex.minFilter=T.LinearMipmapLinearFilter;tex.magFilter=T.LinearFilter
  tex.anisotropy=repeat?4:2;tex.generateMipmaps=true;tex.needsUpdate=true
  return tex
+}
+// Stream higher resolution close-up scans once the core scene is playable.
+// Falling back here keeps the original fully mipmapped PBR maps bound.
+function surfaceStream(u,backend){
+ const names=['c0','c1','c2','c6','n0','n1','n2','n6'].map(n=>'surfaces/'+n)
+ let worker=null,scans=null,failed=false
+ const info=backend.info
+ const supported=info.platform==='desktop'&&(!info.memory||info.memory>=8)&&
+   !/SwiftShader|llvmpipe|Software Rasterizer|WARP/i.test(info.renderer)&&
+   typeof OffscreenCanvas!=='undefined'&&typeof Worker!=='undefined'
+ function stop(){
+   worker?.terminate();worker=null
+   u.scans.value=u.maps.value;u.highRes.value=0
+   scans?.dispose();scans=null
+ }
+ function fallback(error){
+   failed=true;stop()
+   console.warn('Retained base PBR maps',error)
+ }
+ return q=>{
+   if(!supported||failed)return
+   if(q.tier!=='ULTRA'||q.stage>=3){if(worker||scans)stop();return}
+   if(worker||scans)return
+   try{
+     worker=new Worker('surfaces.js')
+     worker.onerror=e=>fallback(e.message)
+     worker.onmessage=({data})=>{
+       if(data.error)return fallback(data.error)
+       worker.terminate();worker=null
+       scans=arrayTexture(data.out,2048,names.length,true)
+       scans.anisotropy=8
+       u.scans.value=scans;u.highRes.value=1
+     }
+     worker.postMessage({names,size:2048})
+   }catch(error){fallback(error)}
+ }
 }
 function geometry({p,normal,col,uv,mat,arg,ix}){
  const g=new T.BufferGeometry()
@@ -85,7 +124,7 @@ export async function district(scene,world,backend,profile,notify){
   picture('room_probes',small?1024:profile.tier==='ULTRA'?4096:2048),
   picture('shop_probes',small?2048:profile.tier==='ULTRA'?4096:2048)
  ].map(job=>job.then(v=>{notify(++done);return v})))
- const u=uniforms({...light,maps,prints,home,shop,skyMap:skyProbe(),prop:null,item:0,day:0,rain:1,torch:0,clock:0,quality:2,shadowOn:0,
+ const u=uniforms({...light,maps,scans:maps,highRes:0,prints,home,shop,skyMap:skyProbe(),prop:null,item:0,day:0,rain:1,torch:0,clock:0,quality:2,shadowOn:0,
     sun:new V(.45,.89,.27).normalize(),eye:new V(),forward:new V(),nearDepth:null,farDepth:null,nearMat:new T.Matrix4(),farMat:new T.Matrix4(),
     mirrorMat:new T.Matrix4(),mirrorTex:null,reflection:0,mirroring:0})
  function material(uniforms){
@@ -103,17 +142,17 @@ export async function district(scene,world,backend,profile,notify){
  const sky=new T.Mesh(new T.SphereGeometry(500,40,20),new T.ShaderMaterial({
    side:T.BackSide,depthWrite:false,uniforms:u,
    vertexShader:"varying vec3 ray;void main(){ray=position;gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);gl_Position.z=gl_Position.w;}",
-   fragmentShader:`varying vec3 ray;uniform vec3 sun;uniform float day;
+   fragmentShader:`varying vec3 ray;uniform vec3 sun;uniform float day;layout(location=1) out vec4 aux;
     void main(){
      vec3 r=normalize(ray);
      float h=pow(max(0.,r.y),.57);
      vec3 sky=mix(mix(vec3(.052,.093,.16),vec3(.008,.025,.077),h),mix(vec3(1.12,1.3,1.52),vec3(.095,.305,.62),h),day);
      float a=max(dot(r,sun),0.);
      sky+=day*vec3(1.,.85,.64)*(.46*pow(a,9.)+.79*pow(a,118.)+9.*smoothstep(.9999,.99996,a));
-     gl_FragColor=vec4(sky,1.);
+     gl_FragColor=vec4(sky,1.);aux=vec4(.5,.5,1.,0.);
     }`
  }))
- sky.frustumCulled=false;sky.renderOrder=100;scene.add(sky)
+ sky.layers.set(2);sky.frustumCulled=false;sky.renderOrder=100;scene.add(sky)
  const entries=world.cells.filter(c=>c[0]>=1e6&&c[0]<3e6).map(row=>{
    const [id,n,x,y,z,w,h,d]=row
    return {id,estimate:34*n,lod:1,level:Math.floor(id/1e6),row,box:new T.Box3(new V(x,y,z),new V(x+w,y+h,z+d))}
@@ -148,14 +187,19 @@ export async function district(scene,world,backend,profile,notify){
    }
  }
  const frustum=new T.Frustum(),mat=new T.Matrix4()
+ const detail=surfaceStream(u,backend)
  function update(cam,q){
+  detail(q)
   stream.budget=q.streamMiB*1048576;stream.concurrency=q.jobs+2
   const eye=cam.position,requests=[],f=Math.min(2.4,65/cam.fov)
+  const ultra=q.tier==='ULTRA'&&q.os==='desktop'
+  const farLOD=Math.max((ultra?68:48)*q.lod*f,ultra&&eye.y>40?232:0)
+  const nearLOD=(ultra?21:16)*q.lod*f
   frustum.setFromProjectionMatrix(mat.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse))
   const hidden=box=>blocks.some(b=>occluded(eye,box,b))
   for(const row of entries){
     let dist=row.box.distanceToPoint(eye)
-    if(dist>(row.level===1?48:16)*q.lod*f)continue
+    if(dist>(row.level===1?farLOD:nearLOD))continue
     if(dist>18&&!frustum.intersectsBox(row.box))continue
     if(dist>16&&hidden(row.box))continue
     requests.push({...row,distance:dist+(row.level-1)*4})

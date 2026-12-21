@@ -34,10 +34,12 @@ async function init(){
  const backend=await openBackend(canvas,platform(navigator),{preferGPU:!new URLSearchParams(location.search).has('cpu')})
  const renderer=new T.WebGLRenderer({canvas,context:backend.gl,alpha:false})
  renderer.info.autoReset=false
- const quality=new AdaptiveQuality(backend.info),scene=new T.Scene(),cam=new T.PerspectiveCamera(57,1,.05,586)
+ const quality=new AdaptiveQuality(backend.info,'ULTRA'),scene=new T.Scene(),cam=new T.PerspectiveCamera(57,1,.05,586)
  scene.background=new T.Color()
  const world=await fetch('data/world.json').then(r=>r.json())
  const [actor,city]=await Promise.all([player(world,sound.step),district(scene,world,backend,quality.current,n=>$('load').style.setProperty('--pct',10+n*14+'%'))])
+ canvas.dataset.lighting=backend.info.lighting
+ canvas.dataset.bakeMs=String(backend.info.bakeMs)
  const {u,plane}=city,pipe=pipeline(renderer,backend,scene,cam,u),drizzle=droplets(scene,u)
  cam.layers.enable(1);steam(scene,world.steam,u)
  const state={dirty:true,fade:1,blur:false,dof:false},keys=new Set(),stick=new T.Vector2(),pivot=new V()
@@ -54,6 +56,7 @@ async function init(){
  addEventListener('resize',resize)
  backend.watch(()=>location.reload(),()=>{sound.suspend();note('그래픽 장치 연결을 복구하고 있습니다')})
  for(const m of modes)$('quality').add(new Option(m,m))
+ $('quality').value=quality.mode
  $('quality').onchange=()=>quality.set($('quality').value)
  function release(){
    held=drag=null;keys.clear();stick.set(0,0);$('dot').style.transform='';jump=false
@@ -81,7 +84,7 @@ async function init(){
     if(mode==='tour'&&next!=='tour')state.fade=1
     mode=next;time=0;zoom=1
     if(next!=='walk')u.torch.value=0
-    
+
     if(next==='tour')shot=0
     if(next==='aerial'){
       cam.position.set(57,112,88);pivot.set(0,13,0);cam.fov=53;cam.lookAt(pivot);day=1;rain=0
@@ -242,7 +245,7 @@ async function init(){
    if(paused&&!state.dirty&&dpr===devicePixelRatio)return
    if(dpr!==devicePixelRatio)resize()
    const dt=paused?0:clamp(ms*.001,0,.075)
-   if(!paused&&clock>4)quality.sample(ms,backend.timer.ms)
+   if(!paused&&quality.mode==='AUTO'&&clock>4)quality.sample(ms,backend.timer.ms)
    time+=dt;clock+=dt;elapsed+=dt
    pose(dt)
    const q=quality.current
@@ -259,11 +262,12 @@ async function init(){
    state.dirty=false
    frames++;rafElapsed+=ms
    if(rafElapsed>500){
-     const s=q.tier+' · '+canvas.width+'×'+canvas.height+' · '+Math.round(1000*frames/rafElapsed)+' FPS'
+     const s=(quality.mode==='AUTO'?'AUTO / ':'')+q.tier+' · '+canvas.width+'×'+canvas.height+' · '+Math.round(1000*frames/rafElapsed)+' FPS'
      $('stats').textContent=s
-     $('fps').textContent=s+' · GPU '+(backend.timer.ms?.toFixed(1)??'—')+' ms · LOD '+(city.stream.bytes/1048576).toFixed()+' MiB'
+     $('fps').textContent=s+' · GPU '+(backend.timer.ms?.toFixed(1)??'—')+' ms · LOD '+(city.stream.bytes/1048576).toFixed()+' MiB · '+backend.info.lighting
      canvas.dataset.position=cam.position.toArray().map(x=>x.toFixed(2)).join(',')
      canvas.dataset.fov=cam.fov.toFixed(1)
+     canvas.dataset.scans=String(u.highRes.value?2048:u.maps.value.image.width)
      frames=rafElapsed=0
    }
    if(first){
@@ -277,4 +281,3 @@ init().catch(e=>{
  console.error(e)
  $('load').textContent=(e.message||'도시를 불러오지 못했습니다')+' · 새로고침 후 다시 시도해 주세요.'
 })
-

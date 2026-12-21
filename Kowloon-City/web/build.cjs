@@ -2,12 +2,15 @@ const fs=require('node:fs'),path=require('node:path')
 process.chdir(__dirname)
 const packed='../../docs'
 fs.mkdirSync('dist',{recursive:true})
-if(!fs.existsSync('dist/data/world.json')&&fs.existsSync(packed+'/data/world.json'))fs.cpSync(packed,'dist',{recursive:true,filter:src=>!['app.js','index.html','decode.js'].includes(path.basename(src))})
-for(const asset of ['data/base.bin','walk.wasm','market.webp'])
+if(!fs.existsSync('dist/data/world.json')&&fs.existsSync(packed+'/data/world.json'))fs.cpSync(packed,'dist',{recursive:true,filter:src=>!['app.js','index.html','decode.js','surfaces.js'].includes(path.basename(src))})
+// On upgrades an older dist may already have world.json but no lighting data.
+if(fs.existsSync(packed+'/data/lighting.bin')&&!fs.existsSync('dist/data/lighting.bin'))
+ fs.copyFileSync(packed+'/data/lighting.bin','dist/data/lighting.bin')
+if(fs.existsSync(packed+'/surfaces')&&!fs.existsSync('dist/surfaces/c0.webp'))
+ fs.cpSync(packed+'/surfaces','dist/surfaces',{recursive:true})
+for(const asset of ['data/base.bin','data/lighting.bin','surfaces/c0.webp','walk.wasm','market.webp'])
  if(!fs.existsSync('dist/'+asset))throw Error('Missing exported game data '+asset)
-require('esbuild').buildSync({entryPoints:['app.js','decode.js'],bundle:true,loader:{'.vert':'text','.frag':'text'},target:'es2022',outdir:'dist',minify:true,legalComments:'eof'})
+require('esbuild').buildSync({entryPoints:['app.js','decode.js','surfaces.js'],bundle:true,loader:{'.vert':'text','.frag':'text','.wgsl':'text'},target:'es2022',outdir:'dist',minify:true,legalComments:'eof'})
 fs.copyFileSync('index.html','dist/index.html')
 fs.writeFileSync('dist/.nojekyll','')
 fs.copyFileSync('node_modules/three/LICENSE','dist/Three-LICENSE.txt')
-
-
